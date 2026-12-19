@@ -10,7 +10,7 @@ import java.util.List;
 @Service
 public class StudentService {
 
-    private StudentRepositoy studentRepositoy;
+    private final StudentRepositoy studentRepositoy;
 
     public StudentService(StudentRepositoy studentRepositoy) {
         this.studentRepositoy = studentRepositoy;
