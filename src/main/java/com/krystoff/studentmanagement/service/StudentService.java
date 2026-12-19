@@ -1,8 +1,10 @@
 package com.krystoff.studentmanagement.service;
 
+import com.krystoff.studentmanagement.dto.StudentRequest;
+import com.krystoff.studentmanagement.dto.StudentResponse;
 import com.krystoff.studentmanagement.exception.StudentNotFoundException;
 import com.krystoff.studentmanagement.model.Student;
-import com.krystoff.studentmanagement.repository.StudentRepositoy;
+import com.krystoff.studentmanagement.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,34 +12,46 @@ import java.util.List;
 @Service
 public class StudentService {
 
-    private final StudentRepositoy studentRepositoy;
+    private final StudentRepository studentRepository;
 
-    public StudentService(StudentRepositoy studentRepositoy) {
-        this.studentRepositoy = studentRepositoy;
+    public StudentService(StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
     }
 
-    public List<Student> findAll(){
-        return studentRepositoy.findAll();
+    public List<StudentResponse> findAll(){
+        return studentRepository.findAll().stream().map(StudentResponse::from).toList();
     }
 
-    public Student findById(Long id){
-        return studentRepositoy.findById(id)
+    public StudentResponse findById(Long id){
+        Student student  = studentRepository.findById(id)
                 .orElseThrow(() -> new StudentNotFoundException("Student not found with id:" + id));
+        return StudentResponse.from(student);
+
     }
 
-    public Student create(Student student){
-        return studentRepositoy.save(student);
+    public StudentResponse create(StudentRequest request){
+        Student student = new Student(
+                request.getEmail(),
+                request.getGrade(),
+                request.getName()
+        );
+        Student saved = studentRepository.save(student);
+        return StudentResponse.from(saved);
     }
 
-    public Student update(Long id, Student updated){
-        Student existing = findById(id);
-        existing.setName(updated.getName());
-        existing.setEmail(updated.getEmail());
-        existing.setGrade(updated.getGrade());
-        return studentRepositoy.save(existing);
+    public StudentResponse update(Long id, StudentRequest request){
+        Student existing =  studentRepository.findById(id)
+                        .orElseThrow(()-> new RuntimeException("Student not  found with id: " + id));
+        existing.setName(request.getName().trim());
+        existing.setEmail(request.getEmail().trim());
+        existing.setGrade(request.getGrade());
+        Student updated = studentRepository.save(existing);
+        return StudentResponse.from(updated);
     }
     public void delete(Long id){
-        Student existing = findById(id);
-        studentRepositoy.delete(existing);
+        if(!studentRepository.existsById(id)){
+            throw new StudentNotFoundException("Student not found with id: " + id);
+        }
+        studentRepository.deleteById(id);
     }
 }
