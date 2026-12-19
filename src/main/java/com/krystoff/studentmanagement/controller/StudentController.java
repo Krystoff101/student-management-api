@@ -1,10 +1,11 @@
 package com.krystoff.studentmanagement.controller;
-import com.krystoff.studentmanagement.model.Student;
+import com.krystoff.studentmanagement.dto.StudentRequest;
+import com.krystoff.studentmanagement.dto.StudentResponse;
 import com.krystoff.studentmanagement.service.StudentService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
@@ -18,9 +19,31 @@ public class StudentController {
         this.studentService = studentService;
     }
     @GetMapping
-    public ResponseEntity<List<Student>> getStudents(){
-        List<Student> students = studentService.findAll();
-        return ResponseEntity.ok(students);
+    public ResponseEntity<List<StudentResponse>> getStudents(){
+        return ResponseEntity.ok(studentService.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<StudentResponse>getStudentById(@PathVariable Long id){
+        return ResponseEntity.ok(studentService.findById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<StudentResponse>createStudent(@Valid @RequestBody StudentRequest request){
+        StudentResponse created = studentService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PutMapping
+    public ResponseEntity<StudentResponse>updateStudent(@PathVariable Long id,
+                                                        @Valid @RequestBody StudentRequest request){
+
+        return ResponseEntity.ok(studentService.update(id, request));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+        studentService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
